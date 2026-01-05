@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Dino Game</title>
+<style>
+  body {
+    margin: 0;
+    background: #f7f7f7;
+    overflow: hidden;
+    font-family: monospace;
+  }
+  canvas {
+    display: block;
+    margin: auto;
+    background: #fff;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="game" width="800" height="200"></canvas>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+// OYUN AYARLARI
+let game = {
+  speed: 200,     // 🔥 SPEED 200
+  gravity: 0.6,
+  running: true,
+  immortal: true // 💀 ÖLÜMSÜZLÜK
+};
+
+let dino = {
+  x: 50,
+  y: 150,
+  w: 40,
+  h: 40,
+  vy: 0,
+  jump() {
+    if (this.y >= 150) {
+      this.vy = -12;
+    }
+  },
+  update() {
+    this.vy += game.gravity;
+    this.y += this.vy;
+    if (this.y > 150) {
+      this.y = 150;
+      this.vy = 0;
+    }
+  },
+  draw() {
+    ctx.fillRect(this.x, this.y, this.w, this.h);
+  }
+};
+
+let cactus = {
+  x: 800,
+  y: 150,
+  w: 20,
+  h: 40,
+  update() {
+    this.x -= game.speed;
+    if (this.x < -20) this.x = 800;
+  },
+  draw() {
+    ctx.fillRect(this.x, this.y, this.w, this.h);
+  }
+};
+
+// ÇARPIŞMA KONTROLÜ
+function collision(a, b) {
+  return (
+    a.x < b.x + b.w &&
+    a.x + a.w > b.x &&
+    a.y < b.y + b.h &&
+    a.y + a.h > b.y
+  );
+}
+
+function loop() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  dino.update();
+  cactus.update();
+
+  // ÇARPIŞMA
+  if (collision(dino, cactus)) {
+    if (!game.immortal) {
+      game.running = false;
+      alert("GAME OVER");
+    }
+    // ölümsüzlük açık → hiçbir şey olmaz
+  }
+
+  dino.draw();
+  cactus.draw();
+
+  requestAnimationFrame(loop);
+}
+
+document.addEventListener("keydown", e => {
+  if (e.code === "Space") dino.jump();
+});
+
+loop();
+</script>
+
+</body>
+</html>
